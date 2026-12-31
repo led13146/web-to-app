@@ -1,0 +1,233 @@
+# Daily upstream sync.
+#
+# 判据只有一个：上游有没有新 commit（git rev-list --count HEAD..upstream/main）。
+# 上游源码提交并不频繁，所以绝大多数运行会在 10 秒内直接退出，不产生空提交、
+# 不触发 CI。上游最新 Release 只作为附加信号写进 Summary，不作为同步开关。
+#
+# 时区：GitHub Actions 的 cron 使用 UTC，北京时间 01:00 == UTC 17:00，
+# 所以 cron 是 "0 17 * * *"。若想按 UTC 1:00 跑，改成 "0 1 * * *"。
+#
+# 注意：仓库默认分支连续 60 天没有任何提交时，GitHub 会自动停用 schedule。
+# 同步成功会推进 main（即有提交），会自动续期；上游长期静默时可手动
+# workflow_dispatch 一次来恢复。
+name: Sync Upstream
+
+on:
+  schedule:
+    - cron: "0 17 * * *" # 01:00 Asia/Shanghai
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "上游没有新提交也继续执行"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_SLUG: shiaho777/web-to-app
+  UPSTREAM_URL: https://github.com/shiaho777/web-to-app.git
+  UPSTREAM_BRANCH: main
+  BASE_BRANCH: main
+  CONFLICT_LABEL: upstream-sync-conflict
+  TZ: Asia/Shanghai
+
+jobs:
+  sync:
+    name: Upstream sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out ${{ env.BASE_BRANCH }}
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.BASE_BRANCH }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Fetch upstream and decide
+        id: check
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote add upstream "$UPSTREAM_URL" 2>/dev/null \
+            || git remote set-url upstream "$UPSTREAM_URL"
+          git fetch --quiet upstream "$UPSTREAM_BRANCH"
+          git fetch --quiet --tags --force upstream
+
+          UP="upstream/$UPSTREAM_BRANCH"
+          UP_SHA="$(git rev-parse "$UP")"
+          BEHIND="$(git rev-list --count HEAD.."$UP")"
+          AHEAD="$(git rev-list --count "$UP"..HEAD)"
+
+          {
+            echo "## Upstream sync @ $(date +'%Y-%m-%d %H:%M %Z')"
+            echo
+            echo "| 项 | 值 |"
+            echo "| --- | --- |"
+            echo "| 上游 | \`$UPSTREAM_SLUG@$UPSTREAM_BRANCH\` |"
+            echo "| 上游 HEAD | \`$(git rev-parse --short "$UP")\` |"
+            echo "| 待同步提交 | $BEHIND |"
+            echo "| 本地自有提交 | $AHEAD |"
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$BEHIND" -gt 0 ]; then
+            {
+              echo "### 上游新提交（前 50 条）"
+              echo
+              echo '```'
+              git log --oneline --no-merges --format='%h %s (%an, %ar)' HEAD.."$UP" | head -n 50
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          {
+            echo "upstream_sha=$UP_SHA"
+            echo "short=$(git rev-parse --short "$UP")"
+            echo "behind=$BEHIND"
+            echo "ahead=$AHEAD"
+            # 本地是纯镜像（没有自己的提交）→ 可以 fast-forward 直推 main
+            [ "$AHEAD" = "0" ] && echo "pristine=true" || echo "pristine=false"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "upstream=$UP_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$BEHIND" = "0" ] && [ "${FORCE:-false}" != "true" ]; then
+            echo "上游无新提交，跳过同步。" >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          FORCE: ${{ github.event.inputs.force == 'true' && 'true' || 'false' }}
+
+      - name: Check upstream release
+        if: always()
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          gh api "repos/${UPSTREAM_SLUG}/releases/latest" --jq '.tag_name' > /tmp/up_tag 2>/dev/null || true
+          UP_TAG="$(cat /tmp/up_tag 2>/dev/null || true)"
+          OUR_TAG="$(git tag --list --merged HEAD --sort=-creatordate | head -n1 || true)"
+
+          {
+            echo "### 上游发布状态"
+            echo
+            if [ -n "${UP_TAG:-}" ]; then
+              echo "上游最新 Release：\`$UP_TAG\`；本地最新 tag：\`${OUR_TAG:-（无）}\`"
+              if [ "$UP_TAG" != "${OUR_TAG:-}" ]; then
+                echo
+                echo "> 上游已发布新版本，源码同步后如需重建产物，可手动触发对应 workflow。"
+              fi
+            else
+              echo "上游暂无 Release。"
+            fi
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fast-forward main (pristine mirror)
+        id: ff
+        if: steps.check.outputs.skip != 'true' && steps.check.outputs.pristine == 'true'
+        run: |
+          set -euo pipefail
+          UP_SHA='${{ steps.check.outputs.upstream_sha }}'
+          git merge --ff-only "$UP_SHA"
+          git push --quiet origin "HEAD:refs/heads/$BASE_BRANCH"
+          git push --quiet origin --tags || echo "::warning::tag 推送失败，已跳过"
+          echo "- ✅ main 已 fast-forward 到 \`$(git rev-parse --short HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Merge upstream into sync branch (local commits present)
+        id: merge
+        if: steps.check.outputs.skip != 'true' && steps.check.outputs.pristine == 'false'
+        run: |
+          set -euo pipefail
+          UP_SHA='${{ steps.check.outputs.upstream_sha }}'
+          SHORT='${{ steps.check.outputs.short }}'
+          BRANCH="sync/upstream-$SHORT"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+
+          EXTRA=()
+          if ! git merge-base --is-ancestor "$(git rev-parse HEAD)" "$UP_SHA" 2>/dev/null; then
+            git merge-base HEAD "$UP_SHA" >/dev/null 2>&1 || EXTRA+=(--allow-unrelated-histories)
+          fi
+
+          if ! git merge --no-edit "${EXTRA[@]}" -m "chore(sync): merge upstream ${SHORT}" "$UP_SHA"; then
+            {
+              echo "### ⚠️ 合并冲突，\`$BASE_BRANCH\` 未被改动"
+              echo
+              echo '```'
+              git diff --name-only --diff-filter=U
+              echo '```'
+              echo
+              echo "手动处理：\`git fetch upstream && git merge $UP_SHA\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+            git merge --abort
+
+            gh label create "$CONFLICT_LABEL" --color "d73a4a" \
+              --description "上游合并冲突" 2>/dev/null || true
+            TITLE="上游同步冲突：${UPSTREAM_SLUG}@${SHORT}"
+            OPEN="$(gh issue list --label "$CONFLICT_LABEL" --state open \
+                     --search "$TITLE in:title" --json number --jq '.[0].number // empty')"
+            if [ -z "$OPEN" ]; then
+              gh issue create --label "$CONFLICT_LABEL" --title "$TITLE" \
+                --body "定时同步在合并 \`$UP_SHA\` 时遇到冲突，main 保持原样。详见 [本次运行](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})。"
+            fi
+            exit 1
+          fi
+
+          git push --quiet origin "$BRANCH"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "- 🔀 本地有自有提交，已生成合并分支 \`$BRANCH\`" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Open PR for the merge branch
+        if: steps.merge.outputs.branch != ''
+        run: |
+          set -euo pipefail
+          BRANCH='${{ steps.merge.outputs.branch }}'
+          SHORT='${{ steps.check.outputs.short }}'
+          TITLE="chore(sync): merge upstream ${SHORT}"
+          BODY="由 \`Sync Upstream\` 定时任务自动生成：把 \`${{ env.UPSTREAM_SLUG }}@${SHORT}\` 合并进 \`${{ env.BASE_BRANCH }}\`。本地存在自有提交，因此不直推 main，请审阅后合并。"
+
+          PR="$(gh pr list --head "$BRANCH" --base "$BASE_BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$PR" ]; then
+            PR="$(gh pr create --head "$BRANCH" --base "$BASE_BRANCH" --title "$TITLE" --body "$BODY")"
+          else
+            gh pr edit "$PR" --title "$TITLE" --body "$BODY"
+          fi
+
+          # 分支受保护时需要 PAT 才能自动合并；没有 PAT 就留给人工。
+          if [ -n "${{ secrets.PAT_TOKEN }}" ]; then
+            gh pr merge "$PR" --squash --delete-branch || echo "::warning::自动合并失败，PR 保持打开"
+          else
+            echo "::notice::未配置 PAT_TOKEN，PR #$PR 需人工合并"
+          fi
+          echo "- PR：$PR" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Done
+        if: always()
+        run: |
+          {
+            echo
+            echo "---"
+            echo "耗时 ${TIME_TAKEN:-?}s · run #${{ github.run_number }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "skip=${{ steps.check.outputs.skip }} behind=${{ steps.check.outputs.behind }} ahead=${{ steps.check.outputs.ahead }}"
