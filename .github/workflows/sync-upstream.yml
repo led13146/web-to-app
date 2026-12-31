@@ -1,19 +1,19 @@
-name: Sync Upstream
+name: Sync Upstream Source
 on:
   schedule:
-    - cron: '0 16 * * *'  # UTC 16点 = 北京时间 0 点，每日一次
+    - cron: '0 16 * * *' # UTC 16:00 = 北京时间 00:00
   workflow_dispatch:
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Get upstream release info
+      - name: Fetch upstream release
         id: release
         run: |
           res=$(curl -s "https://api.github.com/repos/shiaho777/web-to-app/releases/latest")
@@ -31,22 +31,25 @@ jobs:
             echo "prev=none" >> $GITHUB_OUTPUT
           fi
 
-      - name: Skip if no new release or no APK
+      - name: Skip if not new or no APK
         if: >
           steps.release.outputs.tag == steps.last.outputs.prev
           || steps.release.outputs.has_apk != 'true'
-        run: echo "Skip sync" && exit 0
+        run: echo "No new valid release, skip" && exit 0
 
-      - name: Sync
+      - name: Sync upstream tag
         run: |
           git remote add upstream https://github.com/shiaho777/web-to-app.git 2>/dev/null || true
           git fetch upstream
-          git merge ${{ steps.release.outputs.tag }} --no-ff
-          git push origin main
+          git checkout main
+          git merge --ff-only "upstream/${{ steps.release.outputs.tag }}"
 
-      - name: Save tag
+      - name: Push update
+        run: git push origin main
+
+      - name: Save synced tag
         run: |
           echo ${{ steps.release.outputs.tag }} > .lasttag
           git add .lasttag
-          git commit -m "update synced tag"
-          git push
+          git commit -m "sync: update to ${{ steps.release.outputs.tag }}"
+          git push origin main
