@@ -162,9 +162,8 @@ jobs:
           git checkout -B "$BRANCH"
 
           EXTRA=()
-          if ! git merge-base --is-ancestor "$(git rev-parse HEAD)" "$UP_SHA" 2>/dev/null; then
-            git merge-base HEAD "$UP_SHA" >/dev/null 2>&1 || EXTRA+=(--allow-unrelated-histories)
-          fi
+          git merge-base HEAD "$UP_SHA" >/dev/null 2>&1 \
+            || EXTRA+=(--allow-unrelated-histories)
 
           if ! git merge --no-edit "${EXTRA[@]}" -m "chore(sync): merge upstream ${SHORT}" "$UP_SHA"; then
             {
@@ -212,8 +211,8 @@ jobs:
             gh pr edit "$PR" --title "$TITLE" --body "$BODY"
           fi
 
-          # 分支受保护时需要 PAT 才能自动合并；没有 PAT 就留给人工。
-          if [ -n "${{ secrets.PAT_TOKEN }}" ]; then
+          # main 受保护时 GITHUB_TOKEN 无法自合并；配了 PAT_TOKEN 才自动合并，否则留给人工。
+          if [ "$HAS_PAT" = "true" ]; then
             gh pr merge "$PR" --squash --delete-branch || echo "::warning::自动合并失败，PR 保持打开"
           else
             echo "::notice::未配置 PAT_TOKEN，PR #$PR 需人工合并"
@@ -221,6 +220,7 @@ jobs:
           echo "- PR：$PR" >> "$GITHUB_STEP_SUMMARY"
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          HAS_PAT: ${{ secrets.PAT_TOKEN != '' }}
 
       - name: Done
         if: always()
