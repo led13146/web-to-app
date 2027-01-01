@@ -2,11 +2,17 @@
 
 Tap the magnifying glass on [My Apps](/guide/main-screen/my-apps). **All** groups results by app, app setting, tool, WebToApp setting, creation shortcut and plugin. Choose a category to see only those results. With an empty search field, you can browse a category or use quick access.
 
+## Search by URL
+
+If you forgot the name of [Example Site](/guide/getting-started), tap the magnifying glass, enter `example.com` and look under Apps. For an empty result, return to All categories and remove active filters.
+
 ## Find a setting
 
 Search for `dark`. Choose **Dark mode** under **WebToApp settings** to change the builder's appearance. Choose **Web Page Follows System Dark Mode** under **App settings** to configure a project.
 
 If several projects support the setting, select one by name. A single compatible project opens directly. The [editor](/guide/app-actions/edit-common-config/) expands the relevant groups and highlights the control. You decide whether to change it. For example, projects using Custom Tabs or TWA are excluded from embedded WebView settings.
+
+![Search for dark mode across settings and plugins](../screenshots/search.jpg)
 
 ## Search only your apps
 

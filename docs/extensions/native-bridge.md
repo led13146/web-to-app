@@ -2,9 +2,11 @@
 
 `window.NativeBridge` is the page-side bridge to Android. It is not a hidden private API. Turn it on per app, then call the methods below from the page. The same bridge is available in preview and in the exported APK when the app uses the system WebView.
 
-**Where:** editor → **Special settings** → **Native bridge** (`enableNativeBridge`). It is on for newly created apps. Each ability has its own switch under `nativeBridgeCapabilities`. A method whose switch is off returns without doing the work.
+In the editor, open **Extensions & Network → Special Settings → System Bridge → Device**. New projects enable **NativeBridge Interface** (`enableNativeBridge`) by default. Each capability has a separate switch under `nativeBridgeCapabilities`. A disabled method returns without performing the action.
 
 GeckoView does not host this object. On that engine only the CORS-bypass / private-network `httpRequest` entry point is available. Clipboard, vibration, sharing, and the directory helper need the system WebView.
+
+![Review the device capabilities exposed to the page](../guide/screenshots/bridge.jpg)
 
 ## Call pattern
 
@@ -113,13 +115,27 @@ NativeBridge.googleSignIn('sign-in-' + Date.now());
 
 Off until **Folder** is enabled. The page must call `pick()` from a user gesture. The grant stays on that installed app. An exported APK is a different package and asks again. GeckoView does not include this helper.
 
-```javascript
-const grant = await WtaDirectory.pick();
-if (!grant.granted) return;
-const entries = WtaDirectory.list('').entries;
-const font = await WtaDirectory.read('fonts/MyFont.ttf');
-await WtaDirectory.write('exports/image.png', pngBytes);
+```html
+<button id="pick">Choose a folder</button>
+<pre id="result"></pre>
+<script>
+const result = document.querySelector('#result')
+document.querySelector('#pick').addEventListener('click', async () => {
+  try {
+    const grant = await WtaDirectory.pick()
+    if (!grant.granted) {
+      result.textContent = grant.message || "No folder access"
+      return
+    }
+    result.textContent = JSON.stringify(WtaDirectory.list(''), null, 2)
+  } catch (error) {
+    result.textContent = error.message
+  }
+})
+</script>
 ```
+
+Click the button, select a folder and check `ok` and `entries` in the result. An empty folder returns an empty entries array. This example lists files without writing to them.
 
 | Method | Result |
 | --- | --- |

@@ -6,6 +6,17 @@ outline: [2, 3]
 
 For your first app, see [Getting started](/guide/getting-started). For an existing project, jump to [troubleshooting](#troubleshooting) or [backup and help](#data-help).
 
+## Start with the symptom
+
+| What you see | First check |
+| --- | --- |
+| Website works online but goes blank offline | Web still contacts the site. Try [Offline Pack](/guide/app-types/offline-pack) or compare with the [offline checklist](/guide/offline-checklist). |
+| Imported page has text but no styling | Check paths relative to `index.html` against the [sample folder](/guide/app-types/frontend). |
+| Preview changed but the installed app did not | Check the [version code and installation steps](/guide/update-app). |
+| Only Edit appears on the card | Web projects use a [single editor](/guide/config/). |
+| No desktop option | Check [supported projects, entry and dependencies](/guide/app-actions/export-desktop). |
+| Backup shows no new projects | Inspect [duplicates in the preview](/guide/more-features/data-backup). Keep the original projects. |
+
 ## Basics
 
 ### Can I build a desktop app on my phone?
@@ -35,6 +46,9 @@ It depends on the content. [Web](/guide/app-types/web) opens the live site. [Off
 ### What app types can I create?
 
 The picker shows Web, Multi-Site, Offline Pack, HTML, Frontend, Media Gallery and Home screen widget by default. Enable [About → Advanced features](/guide/more-features/about) for PHP, WordPress, Node.js, Python and Go. Use Media Gallery for both images and videos. [Compare project types](/guide/app-types/)
+
+![Turn on Advanced features in About](screenshots/advanced.jpg "mark:10,485,338,82")
+![Server projects after enabling Advanced features](screenshots/servers.jpg "mark:173,297,168,43")
 
 ## Creating & editing
 
@@ -81,17 +95,29 @@ Create or import a keystore (PKCS12, PFX, JKS or BKS) and choose the signature s
 
 Open **Toolbox → [File Manager](/guide/more-features/file-manager)** in the top bar of My Apps to find APKs, AABs, clones and build logs.
 
-### How do I get the download fixes in an app I already exported?
+### Why does my installed app still behave the same after updating WebToApp?
 
-Update WebToApp to 2.9.5 or later, rebuild the project, and install the new APK over the existing app using the same package name and signing key. The export includes the runtime that handles page downloads. Large HTTPS downloads can use multiple connections when the server supports byte ranges and the response has a stable validator.
+A standalone APK includes the runtime used when you built it. Startup, page restoration or attachment downloads may already work in preview while the installed app still runs the old code.
 
-### How do existing APKs get the 2.9.7 startup and recovery changes?
+1. Find the original project in **My Apps** and tap **⋯ → Build app → Standalone APK**. If the menu shows **Build APK**, start there.
+2. Keep the original package name and signing key. Set the version code (`versionCode`) higher than the installed version and tap **Build**.
+3. Tap **Install** and confirm the update in Android. Open the app from the launcher and retry the action that failed. See the [step-by-step update example](/guide/update-app).
 
-Update the builder to 2.9.7 or later, rebuild the original project, and install the exported APK over the existing app with the same package name and signing key. Raise the exported version code if the original app had a higher code. Web and Multi-Site projects can also opt in to [public native launch content](/guide/app-actions/edit-common-config/apk-export#public-native-launch-content).
+For a launcher APK or shortcut, reopen the project after updating WebToApp. Desktop apps need a [fresh export](/guide/app-actions/export-desktop).
+
+### Why can I save attachments in preview but not find them in the installed app?
+
+Check the project's [download destination](/guide/app-actions/edit-common-config/advanced-settings#downloads). For a custom folder, select the folder and grant access again on the first download in the standalone app. To see exactly where a file goes, set the app to ask for a location each time, rebuild, install and repeat the download.
+
+Large HTTPS downloads can use multiple connections when the server supports range requests and the app can verify that all parts belong to the same file version.
+
+### Can I show an introduction while a page loads?
+
+Web and Multi-Site projects can [import public native launch content](/guide/app-actions/edit-common-config/apk-export#public-native-launch-content). Add text, images and links that people can use while the website loads. This content ships with the APK, so keep it public.
 
 ### How can I preview a private HTTPS site with my own CA?
 
-In WebToApp 2.9.8 or later, install the CA in Android and turn on **Trust User-installed CA** in the project’s APK export settings. Open the project with System WebView using its usual HTTPS address. Other projects keep their own trust settings, and the certificate must still be valid for the site’s hostname. [Network trust settings](/guide/app-actions/edit-common-config/apk-export#network-trust)
+Check that the trusted CA certificate for the site is installed on your phone. In **APK Export Config → [Network trust](/guide/app-actions/edit-common-config/apk-export#network-trust)**, enable **Trust User-installed CA**, save and preview the original URL with System WebView. Other projects keep their own settings. The certificate must still be valid for the site’s hostname.
 
 ### Why does my exported APK reject my private HTTPS site?
 
@@ -111,7 +137,7 @@ The exported APK must embed `libnode_bridge.so`, `libnode.so` (16KB-aligned), an
 
 ### How are ports managed? What if there's a conflict?
 
-Check which service owns the port in [Port Manager](/guide/more-features/port-manager). To keep both services running, choose `REASSIGN` to allocate another port. `AUTO_KILL` stops the conflicting service and `ALERT` notifies you of conflicts.
+Check the existing service in [Port Manager](/guide/more-features/port-manager). To keep both projects running, enable **Auto Assign Port** in the project or choose a different free port. For a fixed port, **Alert Port In Use** leaves the existing service running. **Auto Kill Occupying Process** attempts to stop it.
 
 ### Why does my runtime app need a DNS bridge?
 
@@ -133,23 +159,23 @@ See [Custom DNS](/guide/app-actions/edit-common-config/custom-dns) — choose a 
 
 ## Extensions
 
-### What's the difference between modules, userscripts, and MV3 extensions?
+### What's the difference between HCJ plugins, userscripts and MV3 extensions?
 
-- **JS/CSS modules** — WebToApp's native format with a config UI and panel. See [JS Modules](/extensions/js-module).
+- [HCJ plugins](/extensions/js-module) use WebToApp’s native format and can include settings and an interactive panel.
 - **Userscripts** — Tampermonkey/Greasemonkey-style `.user.js` with `GM_*` APIs. See [Userscripts](/extensions/userscript).
 - **MV3 extensions** — Chrome Manifest V3 extensions with `chrome.*` APIs. See [Chrome MV3](/extensions/chrome-mv3).
 
 ### Are userscript `GM_*` functions gated by `@grant`?
 
-No. `@grant` declarations are parsed and listed in `GM_info`, but all `GM_*` functions are exposed unconditionally. Declare grants anyway for portability with real Tampermonkey/Greasemonkey. See the [API Reference](/extensions/api-reference).
+In Android System WebView, declare grants for storage, network requests, clipboard access, opening tabs and menu commands. Reading with `GM_getValue` and writing with `GM_setValue` need separate grants. Helpers such as `GM_addStyle` and `GM_log` are available directly. See the [userscript example](/extensions/userscript).
 
 ### Do MV3 extensions run in a truly isolated world?
 
 No. Android WebView has a single JavaScript context; `ISOLATED` and `MAIN` worlds are simulated (each extension overwrites `globalThis.chrome`). See [Chrome MV3](/extensions/chrome-mv3).
 
-### How do I publish a module to the market?
+### How do I publish a plugin to the market?
 
-Add a folder under `modules/`, update `registry.json`, and open a pull request. See [Publish to the Market](/extensions/publish).
+Create a folder under `modules/` with `plugin.json` and `plugin.html`. Update `modules/registry.json` and open a pull request. See [Publish to the Market](/extensions/publish).
 
 ## Troubleshooting
 

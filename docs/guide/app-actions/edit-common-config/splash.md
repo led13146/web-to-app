@@ -2,6 +2,12 @@
 
 Enable **Splash screen** in [Edit Common Config](/guide/app-actions/edit-common-config/). Choose an image, video or Lottie animation to preview it in the editor. The APK includes the media and can encrypt it with your other assets.
 
+![Preview the splash screen and set its duration](../../../../.github/assets/screenshots/09-editor-toggles.jpg "mark:20,384,319,95")
+
+## Check the skip button and countdown
+
+Choose a local picture, set a three-second duration and allow skipping. Check cropping and the countdown in preview. Cold-start the rebuilt APK and tap Skip to check that the home page opens.
+
 ## Use a Lottie animation
 
 1. Select **Lottie JSON** and open a local `.json` file. Embed all images in the file and convert expressions to keyframes when exporting the animation.

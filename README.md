@@ -74,7 +74,9 @@ Use **⋯** on a card for project actions. Tap the briefcase in the top right of
   </tr>
 </table>
 
-These screenshots show WebToApp 3.2.0. To see server projects and Local Build Environment, turn on **Advanced features** in **Toolbox → About**. To show project icons as pictured, turn off **Show list thumbnails** on the same screen.
+Choose a theme and colors you like in [Toolbox → Appearance](https://shiaho777.github.io/web-to-app/guide/main-screen/dark-light), or keep your system settings.
+
+If you prefer project icons to page previews, turn off **Show list thumbnails** in **Toolbox → About**. For server projects and Local Build Environment, enable **Advanced features** on that screen.
 
 <details>
 <summary>See the four steps from building Example Site to opening the installed app</summary>
@@ -323,14 +325,13 @@ Changed the icon or fullscreen settings but still see the old app? Standalone AP
 - [Export source](https://shiaho777.github.io/web-to-app/guide/app-actions/export-apk) creates a starter Android Studio project. The complete ZIP also restores one project. Before sharing, review the plain-text configuration for credentials and check `TRUNCATED.txt` for omitted files.
 - For shortcuts or repackaging an app you maintain, check the scope and signing limitations in [App Modifier](https://shiaho777.github.io/web-to-app/guide/more-features/app-modifier).
 
-## New in 3.2.0
+## Update WebToApp and your exported apps
 
-- **Desktop exports on Android.** Build for Windows x64, Apple silicon Macs and Linux x64. Use a system engine or Gecko and include server runtimes on demand.
-- **Project editing.** Review HTML updates and branch from local history. Detect website and local project icons automatically. Use a local Lottie JSON animation on Android splash screens.
-- **Shared settings and appearance.** Browser choices and Smart Notifications carry across editing and building. The redesigned library, editor, tools and build screens support dynamic and custom colors.
-- **Upgrades and fixes.** Password-protected backups can preserve signing keys. Fixes cover Gecko startup on Android 9, external HTML assets, Python encoding files and incorrect offline reports.
+Update WebToApp through the channel you installed it from. For the GitHub edition, see the [latest release](https://github.com/shiaho777/web-to-app/releases/latest) for the version, changes and APK.
 
-Rebuild and reinstall standalone APKs or export desktop apps again to pick up runtime changes. Back up your projects and signing keys before switching devices.
+- **Preview, shortcuts and launcher APKs** use WebToApp on your phone. Reopen the project after updating.
+- **Standalone APKs** include their own runtime. To get startup, recovery or download improvements, [build and install an update](https://shiaho777.github.io/web-to-app/guide/update-app) using the original project, package name and signing key.
+- **Desktop apps** need a [fresh export](https://shiaho777.github.io/web-to-app/guide/app-actions/export-desktop) for each target. Extract the complete archive into a new folder and test it before replacing the previous copy.
 
 [All releases](https://github.com/shiaho777/web-to-app/releases) · [Privacy policy](https://shiaho777.github.io/web-to-app/privacy) · [↑ Back to top](#webtoapp)
 

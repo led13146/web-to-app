@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 
 const base = process.env.DOCS_BASE || '/web-to-app/'
@@ -35,19 +36,19 @@ const t = {
       browserToolbar: 'Browser Toolbar',
       fullscreen: 'Fullscreen Mode',
       orientation: 'Screen Orientation',
-      keepScreenOn: 'Keep Screen On',
+      keepScreenOn: 'Screen Always On',
       virtualController: 'Virtual controller',
       floatingWindow: 'Floating Window',
-      longPressMenu: 'Long-press Menu',
-      splash: 'Splash Animation',
+      longPressMenu: 'Long Press Menu',
+      splash: 'Splash Screen',
       bgm: 'Background Music',
       announcement: 'Popup Announcement',
-      translate: 'Auto Translation',
+      translate: 'Auto Translate',
       extensionModules: 'Plugins',
       adBlocking: 'Ad Blocking',
       customDns: 'Custom DNS',
       deviceDisguise: 'Device Disguise',
-      autoStart: 'Auto-start',
+      autoStart: 'Auto Start Settings',
       advancedSettings: 'Advanced Settings',
       specialSettings: 'Special Settings',
       apkExport: 'APK Export Config'
@@ -56,6 +57,8 @@ const t = {
       start: 'Start',
       intro: 'Introduction',
       gettingStarted: 'Getting Started',
+      offlineLab: 'Build an offline checklist',
+      updateLab: 'Update an installed app',
       mainScreen: 'Main Screen',
       myApps: 'My Apps',
       uiConfig: 'Appearance',
@@ -68,7 +71,7 @@ const t = {
       create: 'Create App',
       typesOverview: 'Overview',
       web: 'Web',
-      multiWeb: 'Multi-Web',
+      multiWeb: 'Multi-Site',
       html: 'HTML',
       offlinePack: 'Offline Pack',
       frontend: 'Frontend',
@@ -96,7 +99,7 @@ const t = {
       moreSystem: 'System',
       agent: 'Agent',
       aiSettings: 'AI Settings',
-      extensionModules: 'Plugins',
+      extensionModules: 'Manage Plugins',
       appModifier: 'App Modifier',
       linuxEnvironment: 'Local Build Environment',
       runtimeManagement: 'Runtime Manager',
@@ -160,27 +163,29 @@ const t = {
       browserToolbar: '浏览器工具栏',
       fullscreen: '全屏模式',
       orientation: '屏幕方向',
-      keepScreenOn: '保持屏幕常亮',
+      keepScreenOn: '屏幕常亮',
       virtualController: '虚拟控制器',
       floatingWindow: '悬浮小窗',
       longPressMenu: '长按菜单',
-      splash: '启动动画',
+      splash: '启动画面',
       bgm: '背景音乐',
       announcement: '弹窗公告',
-      translate: '网页自动翻译',
+      translate: '自动翻译',
       extensionModules: '插件',
       adBlocking: '广告拦截',
-      customDns: '自定义DNS',
+      customDns: '自定义 DNS',
       deviceDisguise: '设备伪装',
       autoStart: '自启动设置',
       advancedSettings: '高级设置',
       specialSettings: '特殊设置',
-      apkExport: 'APK导出配置'
+      apkExport: 'APK 导出配置'
     },
     guide: {
       start: '开始',
       intro: '简介',
       gettingStarted: '快速开始',
+      offlineLab: '实战一 · 制作离线清单',
+      updateLab: '实战二 · 更新已安装的应用',
       mainScreen: '主界面',
       myApps: '我的应用',
       uiConfig: '外观',
@@ -221,7 +226,7 @@ const t = {
       moreSystem: '系统',
       agent: 'Agent',
       aiSettings: 'AI 设置',
-      extensionModules: '插件',
+      extensionModules: '管理插件',
       appModifier: '应用修改器',
       linuxEnvironment: '本地构建环境',
       runtimeManagement: '运行时管理',
@@ -288,7 +293,9 @@ function sidebar(lang: Lang, prefix: string) {
         text: s.guide.start,
         items: [
           { text: s.guide.intro, link: `${prefix}/guide/introduction` },
-          { text: s.guide.gettingStarted, link: `${prefix}/guide/getting-started` }
+          { text: s.guide.gettingStarted, link: `${prefix}/guide/getting-started` },
+          { text: s.guide.offlineLab, link: `${prefix}/guide/offline-checklist` },
+          { text: s.guide.updateLab, link: `${prefix}/guide/update-app` }
         ]
       },
       {
@@ -538,6 +545,46 @@ function themeConfig(lang: Lang, prefix: string) {
 
 export default defineConfig({
   title: 'WebToApp',
+  vue: { template: { transformAssetUrls: { base: null } } },
+  vite: {
+    server: {
+      fs: {
+        allow: ['../', '../../.github/assets/screenshots/'].map(path => fileURLToPath(new URL(path, import.meta.url)))
+      }
+    }
+  },
+  markdown: {
+    config(md) {
+      const renderImage = md.renderer.rules.image!
+      md.renderer.rules.image = (tokens, index, options, env, renderer) => {
+        const token = tokens[index]
+        const path = token.attrGet('src')?.split('/')
+        if (path?.includes('diagrams')) token.attrJoin('class', 'guide-diagram')
+        if (!path?.includes('screenshots')) {
+          return renderImage(tokens, index, options, env, renderer)
+        }
+        const title = token.attrGet('title')
+        let marks = ''
+        if (title?.startsWith('mark:')) {
+          const areas = title.slice(5).split('|').map(area => area.split(',').map(Number))
+          for (const [i, [x, y, w, h]] of areas.entries()) {
+            if (areas[i].length !== 4 || !areas[i].every(Number.isInteger) ||
+                x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > 360 || y + h > 800) {
+              throw new Error(`Invalid screenshot annotation: ${title} on ${token.attrGet('src')}`)
+            }
+          }
+          marks = ` :areas="${JSON.stringify(areas)}"`
+          token.attrs!.splice(token.attrIndex('title'), 1)
+        }
+        token.attrSet('width', '1080')
+        token.attrSet('height', '2400')
+        token.attrSet('loading', 'lazy')
+        token.attrSet('decoding', 'async')
+        const image = renderImage(tokens, index, options, env, renderer)
+        return `<GuideShot${marks} caption="${md.utils.escapeHtml(token.content)}">${image}</GuideShot>`
+      }
+    }
+  },
   sitemap: { hostname: siteUrl },
   transformHead({ pageData, title, description }) {
     if (pageData.isNotFound) return [['meta', { name: 'robots', content: 'noindex' }]]

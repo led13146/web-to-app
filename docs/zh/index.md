@@ -49,11 +49,11 @@ features:
 
 2. **预览网页**
 
-   点项目卡片，检查首页和链接。需要修改时，返回首页，点卡片上的 **⋮ → 编辑**。
+   点项目卡片，检查首页和链接。需要修改时，返回首页，点卡片上的 **⋯ → 编辑**。
 
 3. **安装独立应用**
 
-   点卡片上的 **⋮ → [构建 APK](/zh/guide/app-actions/build-apk)**，保留独立 APK。点 **构建**，完成后点 **安装**。
+   点卡片上的 **⋯ → [构建应用](/zh/guide/app-actions/build-apk)**，保留独立 APK。点 **构建**，完成后点 **安装**。
 
 </div>
 
@@ -73,7 +73,7 @@ features:
 
 [**HTML 与离线包**](/zh/guide/app-types/html)
 
-导入自己的网页文件。只有网址时，用[离线包](/zh/guide/app-types/offline-pack)抓取页面并检查缺失资源。
+跟做[离线清单](/zh/guide/offline-checklist)，再[更新已安装的应用](/zh/guide/update-app)。只有网址时选[离线包](/zh/guide/app-types/offline-pack)。
 
 </div>
 
@@ -110,6 +110,14 @@ features:
 </div>
 
 </div>
+
+## 更新 WebToApp 后，要重新打包吗？
+
+- **预览、快捷方式和轻入口 APK** 直接使用手机上的 WebToApp。重新打开项目即可。
+- **独立 APK** 保留构建时的运行环境。要用上新功能或修复，请用原项目[构建并安装更新](/zh/guide/update-app)。
+- **桌面应用** 需要按目标系统[重新导出](/zh/guide/app-actions/export-desktop)，解压到新目录后运行。
+
+下载内核或运行包时断网了？保留应用缓存，恢复网络后重试构建。WebToApp 会尝试续传，并在安装前校验文件。
 
 ## 项目做好以后
 

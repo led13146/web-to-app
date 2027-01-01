@@ -49,11 +49,11 @@ features:
 
 2. **Preview the site**
 
-   Tap the project card. Try the home page and a link, then return to the card and tap **⋮ → Edit** to make changes.
+   Tap the project card. Try the home page and a link, then return to the card and tap **⋯ → Edit** to make changes.
 
 3. **Install your app**
 
-   Tap **⋮ → [Build APK](/guide/app-actions/build-apk)** on the card. Keep Standalone APK selected. Tap **Build**, then **Install**.
+   Tap **⋯ → [Build app](/guide/app-actions/build-apk)** on the card. Keep Standalone APK selected. Tap **Build**, then **Install**.
 
 </div>
 
@@ -73,7 +73,7 @@ Open a single URL or use [Multi-Site](/guide/app-types/multi-web) to switch betw
 
 [**HTML and Offline Pack**](/guide/app-types/html)
 
-Import your own web files. For a live URL, use [Offline Pack](/guide/app-types/offline-pack) to save pages and check for missing resources.
+Build an [offline checklist](/guide/offline-checklist), then [update it](/guide/update-app). For a URL, try [Offline Pack](/guide/app-types/offline-pack).
 
 </div>
 
@@ -110,6 +110,14 @@ Show part of a page, HTML or photos on the Android home screen without installin
 </div>
 
 </div>
+
+## Do I need to rebuild after updating WebToApp?
+
+- **Preview, shortcuts and launcher APKs** use WebToApp on your device. Reopen the project.
+- **Standalone APKs** keep the runtime from the original build. To get new features or fixes, [build and install an update](/guide/update-app).
+- **Desktop apps** need a [fresh export](/guide/app-actions/export-desktop) for each target. Extract the archive into a new folder before running it.
+
+If an engine or runtime download stops, keep the app cache, reconnect and retry the build. WebToApp will try to resume the download and verify the file before installation.
 
 ## After your first build
 

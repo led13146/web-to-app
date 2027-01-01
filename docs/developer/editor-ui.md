@@ -17,7 +17,7 @@ Lead expanded groups with the current value and essential actions. Group infrequ
 
 Use a title and icon in the header. Put explanations beside the controls that need them. Use `AnimatedVisibility` with `CardExpandTransition` and `CardCollapseTransition` for dependent controls.
 
-For example, this excerpt lets search reveal **Always show status bar** while fullscreen is off. Only the switch callbacks write values.
+This simplified `FullscreenModeCard` uses `wtaSettingChildrenVisible` to reveal search results temporarily. Each system bar option in `WtaOptionGrid` has its own value and callback. Both remain disabled while the parent switch is off.
 
 ```kotlin
 WtaSettingCard {
@@ -28,22 +28,18 @@ WtaSettingCard {
         onCheckedChange = onEnabledChange
     )
     AnimatedVisibility(
-        visible = wtaSettingChildrenVisible(
-            Strings.fullscreenMode,
-            enabled
-        ),
+        visible = wtaSettingChildrenVisible(Strings.fullscreenMode, enabled),
         enter = CardExpandTransition,
         exit = CardCollapseTransition
     ) {
-        Column {
-            WtaToggleRow(
-                title = Strings.showStatusBar,
-                subtitle = Strings.showStatusBarHint
-                    .ifDescriptionsShown(),
-                checked = showStatusBar,
-                onCheckedChange = onShowStatusBarChange
-            )
-        }
+        WtaOptionGrid(
+            listOf(
+                WtaOption(Strings.showStatusBar, showStatusBar, Icons.Outlined.SignalCellularAlt,
+                    Strings.editorStatusBar, enabled, onShowStatusBarChange),
+                WtaOption(Strings.showNavigationBar, showNavigationBar, Icons.Outlined.HorizontalRule,
+                    Strings.editorNavBar, enabled, onShowNavigationBarChange)
+            ), 2
+        )
     }
 }
 ```
@@ -62,6 +58,9 @@ WtaSettingCard {
 2. For a new card, keep `EditorConfigCard` in `EditorSettingsSearch.kt` in the same order as the `editorCard` items in `CreateAppScreen.kt`. Check visibility by app type. The scroll index counts visible cards, section headers and any error row.
 3. `WtaSettingRow` already registers its title with [WtaSettingReveal](https://github.com/shiaho777/web-to-app/blob/main/app/src/main/java/com/webtoapp/ui/design/WtaSettingReveal.kt). For custom content, attach `Modifier.wtaSettingAnchor(title)` to the target. Use `rememberWtaSettingExpansion` for collapsible ancestors and `wtaSettingChildrenVisible` for controls behind a switch.
 4. Extend `EditorSettingsSearchTest`. Assert the full path for a nested result and check an app type that hides the setting. For a runtime feature, also follow the [export checklist](/developer/config-drift).
+
+![Find Webpage Text Size in the editor](../guide/screenshots/editor-search.jpg)
+![Adjust Webpage Text Size under Page layout](../guide/screenshots/text-size.jpg)
 
 ## Verify the change
 

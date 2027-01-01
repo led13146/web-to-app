@@ -1,13 +1,13 @@
 # Device Disguise
 
-Spoofs device-level identifiers and properties reported to websites.
+In the [project editor](/guide/app-actions/edit-common-config/), open **Extensions & Network → Device Disguise**.
 
-**Where:** the **Device disguise** card in the [Edit Common Config](/guide/app-actions/edit-common-config/) editor (backed by `DeviceDisguiseConfig`).
+![Select a device profile for the project](../../screenshots/device.jpg)
 
-## Options
+To compare phone and desktop layouts, preview the same address twice.
 
-Configure the device properties the generated app presents to web content (for example model/manufacturer and related identifiers), so the app reports a different device profile.
+1. Enable the setting. Choose **Phone**, **Tablet**, **Desktop**, **Laptop** or **Watch**, then select a device from the list.
+2. Save and preview. If the mobile layout persists, try **Force Desktop Viewport** separately and compare the navigation and page width.
+3. Expand **Custom Device** for finer control. If results are unexpected, check desktop mode and the User-Agent in [Advanced Settings](./advanced-settings).
 
-## Notes
-
-- Device disguise complements the browser-level fingerprint disguise (50+ vectors) configured under [Advanced Settings](/guide/app-actions/edit-common-config/advanced-settings).
+These settings affect information presented to the page and its layout. The device hardware stays the same.

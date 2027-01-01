@@ -1,21 +1,17 @@
 # Background Music
 
-Plays background music in the generated app, with synced lyrics.
+In the [project editor](./), open **Startup & Content → Background Music**.
 
-**Where:** the **Background music** card in the [Edit Common Config](/guide/app-actions/edit-common-config/) editor.
+![Choose music, playback order and player controls](../../screenshots/bgm.jpg)
 
-## Options
+## Choose tracks and listen
 
-- **Enable** — turn background music on (`bgmEnabled`).
-- **Playlists** — add music tracks; supports synced **LRC lyrics** with lyric animations.
-- **Play mode** — loop, sequential, or shuffle (`BgmPlayMode`). Shuffle starts on a random track, plays every track once per cycle with no repeats, and reshuffles on wrap. Previous restarts the current track after a few seconds of playback, and otherwise goes to the previous track.
-- **Floating player** (`showFloatingPlayer`) — a ball above the page. Tap it to open previous, play/pause, next, and close. Drag snaps it to the left or right edge, and the controls fold away after a few seconds. Close stops the music and leaves the ball, so playback can start again.
-- **Notification player** (`showNotificationPlayer`) — system media controls in the notification shade and on the lock screen: pause, skip, and scrub. Either player can be on by itself. An older config that never saved the switches keeps both on.
-- **Lyric styling** — custom font, color, stroke, and shadow for lyrics.
-- **Online search** — search for music online.
+1. Open **Music Library** and add audio you created or have permission to use. Lower the volume and tap **Sample preview**.
+2. Choose **Loop**, **Sequential** or **Shuffle**. Shuffle plays each track once per cycle. Check **Auto Play** to start music when the app opens.
+3. If you have matching LRC lyrics, enable **Show Lyrics** and select a lyrics theme. Save and preview. Check timing and listen for overlap with audio from the page.
 
-## Notes
+## Choose playback controls
 
-- BGM audio files are packaged into the exported APK (and can be encrypted).
-- Online music search downloads tracks in their real format — MP3, M4A, AAC, OGG, FLAC, or WAV — all of which show up in the selector.
-- Lyric and tag edits persist to the library (sidecar `.lrc` and tag files), surviving refreshes and restarts even for tracks not yet saved into an app config.
+**Floating player** puts playback controls over the page. Drag the bubble to move it. **Notification player** adds controls to the notification shade and lock screen. You can enable them independently.
+
+The standalone APK includes the audio files. Switch away and return to check playback behavior. Rebuild after changing tracks.

@@ -1,19 +1,11 @@
 # Floating Window
 
-Runs the app in a resizable floating window over other apps.
+In the [project editor](./), open **Browsing → Floating Window**. Try a public page first.
 
-**Where:** the **Floating window** card in the [Edit Common Config](/guide/app-actions/edit-common-config/) editor.
+![Set the floating window width and height](../../../../.github/assets/screenshots/08-editor-floating.jpg)
 
-## Options
+1. Adjust width and height under window size. Free sizing allows independent adjustments. Try 16:9 for video or 9:16 for portrait content.
+2. Adjust opacity, corners and borders under appearance. Check that the title bar leaves page buttons accessible.
+3. Configure positioning, edge snapping and minimization. Save and preview. Move the window, resize from a corner, minimize and restore it.
 
-- **Enable** — turn on floating-window mode (`floatingWindowConfig.enabled`).
-- **Size** — window size percent, or separate width/height percent; lock aspect ratio with a mode (`SCREEN`, `FREE`, `RATIO_16_9`, or custom width:height). Defaults to free resize (`lockAspectRatio = false`, `FREE`), so corner-drag reshapes the window freely unless you lock it.
-- **Appearance** — opacity, corner radius, and border style (`NONE`, `SUBTLE`, `GLOW`, `ACCENT`).
-- **Title bar** — show title bar, auto-hide it.
-- **Minimized** — start minimized, custom minimized icon and size, edge docking.
-- **Behavior** — remember position, edge snapping, show resize handle, lock position.
-
-## Notes
-
-- Floating window requires the system overlay permission at runtime.
-- When fullscreen mode is also on, the app still opens as a floating window. Fullscreen then hides the browser chrome inside that window.
+When Android asks whether the app can appear over other apps, check which app requested access. Preview and the installed standalone app require separate grants.

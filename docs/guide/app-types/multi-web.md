@@ -1,14 +1,19 @@
-# Multi-Web
+# Multi-Site
 
 Combines multiple sites into a single app with a choice of layouts.
 
-## When to use
+## Combine a home page and a help site
 
-Link hubs, portals, and app collections where you want several sites under one roof.
+1. Choose **Create App → Multi-Site**. Name it `Resources`. Add two custom sites such as Home and Help, each with a working full URL.
+2. In **Appearance**, choose bottom tabs with both icons and text. Save, switch between tabs and check that each label opens the intended page.
+3. Test any failing address separately in the phone browser. For similar sign-in pages, give each site a distinct name and icon.
+
+![Add a site by name and URL](../screenshots/multi.jpg "mark:60,273,240,121")
+![Choose tabs, cards, a drawer or a feed](../screenshots/multi-style.jpg)
 
 ## Core config
 
-Backed by `MultiWebConfig` and a list of `MultiWebSite` entries.
+Manage entries in the site list, choose navigation under **Appearance** and set swipe and startup behavior in the runtime tab.
 
 ### Sites
 
@@ -21,7 +26,7 @@ Each site entry has:
 - **Category** — group sites within the app.
 - **Selectors** — a CSS selector (`cssSelector`) and link selector (`linkSelector`) for content extraction.
 - **Enabled & order** — toggle a site and set its sort index.
-- **Per-site config** — a site can carry its own `webViewConfig` or `htmlConfig`. The model also has server-runtime config slots, but a site typed as a server-runtime app is not embeddable — see Notes.
+- Open each site to check its own settings, sign-in, plugins and back navigation before distribution.
 
 ### Site icons
 

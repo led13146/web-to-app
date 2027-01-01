@@ -1,22 +1,29 @@
 # APK Export Config
 
-Packaging and identity settings for the generated APK. This is the export drawer in the editor.
+In the [project editor](./), open **Export → APK Export Config**. Check the package name and version under app identity, then choose signing schemes under **Signing**.
 
-**Where:** the **APK export config** drawer in the [Edit Common Config](/guide/app-actions/edit-common-config/) editor (backed by `ApkExportConfig`).
+![Expand the APK export settings](../../screenshots/apk.jpg)
 
-## Identity
+## Check identity before updating
 
-- **Custom package name** — the APK's application id (validated against a package-name pattern).
-- **Version code / version name** — the APK version.
-- **Auto-bump version** — when this package is already installed with a higher versionCode, the builder raises the version so the update can install. On by default; turn it off to always keep the version set above (a downgrade install may then fail).
-- **Engine type** — System WebView or GeckoView for the exported app.
-- **Override minSdk** — raise `minSdkVersion` above the shell template's 23 (choices 23/24/26/28/31/33/34/35/36, never above the current targetSdk). Off keeps 23. The packed runtime is compiled for API 23, so the floor cannot go lower.
-- **Override targetSdk** — pin a different `targetSdkVersion` for the generated APK (choices 28/31/33/34/35/36); off keeps the shell template's 35. Server-runtime types stay pinned at 28. For Play distribution the AAB export still forces the Play-required level.
+For a first release, compare the package name, version name and code with the build summary. Back up your signing key. For updates, keep the package and key and increase the code. Assign a different package to a copy for side-by-side installs. Try the [update exercise](/guide/update-app).
+
+## App Identity
+
+- **Package name** identifies the app on Android. Keep the original name and signing key for an update.
+- **Version name** is the visible label, such as `1.0.1`. **Version code** is the integer Android compares, such as `2`. Editing the label alone leaves the code unchanged.
+- **Auto-bump version** is on by default. When an installed app with this package has a higher version code, the builder adjusts the code. Check it yourself if you disable this option.
+- **Override minSdk** sets the minimum Android version. The default is API 23. Choices are 23, 24, 26, 28, 31, 33, 34, 35 and 36, up to the effective target.
+- **Override targetSdk** sets the Android compatibility level. Regular standalone APKs default to 35. Options include 28, 31, 33, 34, 35 and 36. Projects that execute bundled server programs use 28.
+
+![Set the package name and version](../../screenshots/identity.jpg)
 
 ## Signing
 
 - **Keystore** — create/import/manage the signing key (PKCS12/PFX/JKS/BKS).
 - **Signature schemes** — V1/V2/V3 independently, with legacy auto-fallback and a custom V1 signer filename.
+
+![Choose APK signing schemes](../../screenshots/schemes.jpg)
 
 ## Runtime permissions
 
@@ -30,15 +37,17 @@ This list is the official set a **third-party app can declare and request**, fro
 - SMS, call log, outgoing-call processing, all-files access, usage access, unknown-app install, and exact alarms are each their own row and marked Play-restricted. Turning one on writes it into the manifest. Dangerous permissions prompt on first launch. Page JS has no matching API.
 - Bluetooth no longer pulls in nearby Wi-Fi devices. Reading images no longer pulls in user-selected photos and videos. Those are separate rows. Background location is its own row; turning it on also turns on approximate and precise location.
 
+![Review enabled Android permissions](../../screenshots/permissions.jpg)
+
 ## File provider
 
-Let file managers such as MT Manager access selected app folders without root. In the editor, open **APK Export Config → File provider**. You can also enable it under **Build APK → App features → File provider**.
+Let file managers such as MT Manager access selected app folders without root. In the editor, open **APK Export Config → File provider**. You can also enable it under **Standalone APK → App features → File provider**.
 
 The file provider is off by default. When first enabled, it provides read-only access to Shared files. The storage name defaults to the app name. This feature applies to standalone APKs. Preview, launcher APKs and native Godot exports do not expose these folders.
 
 1. Choose folders, build the APK and install it. If activation is required, complete it in the current app process first.
 2. In a file manager that supports the Android Storage Access Framework (SAF), add local storage. For example, open the system folder picker from MT Manager and find the storage name and folder in the sidebar. Each folder appears separately. Grant only the access you need. Some pickers require writable folders for tree grants. The system file picker also supports opening individual files.
-3. **Read and write** allows authorized apps to create, edit, rename and delete files. Rebuild and install an update to change the configuration. Re-enabling the provider, changing folders or switching access modes requires a new grant. To withdraw access immediately, choose **Revoke file access** under **Build APK → App features → File provider** and confirm in the installed app. The files remain in place and future access requires a new grant.
+3. **Read and write** allows authorized apps to create, edit, rename and delete files. Rebuild and install an update to change the configuration. Re-enabling the provider, changing folders or switching access modes requires a new grant. To withdraw access immediately, choose **Revoke file access** under **Standalone APK → App features → File provider** and confirm in the installed app. The files remain in place and future access requires a new grant.
 
 | Folder | Contents |
 | --- | --- |
@@ -61,6 +70,8 @@ This applies only to generated APKs, not the builder host. Export writes `com.ob
 
 - **Client Certificate Authentication (mTLS)** — when a server requests a client certificate, the generated app opens Android's system certificate picker and uses the selected device-installed identity. This is separate from trusting a server CA. The selected identity is reused for later connections to the same server.
 
+![Client certificate authentication under Network Trust](../../screenshots/cert.jpg)
+
 ### Cleartext traffic policy
 
 Open **APK Export Config → Network Trust → Cleartext traffic policy** to choose which hosts may use HTTP. Rebuild and reinstall the app after changing this setting.
@@ -76,7 +87,7 @@ If the project runs a local HTTP server, include `localhost` and `127.0.0.1` in 
 
 For older projects with a saved **Allow Cleartext Traffic** switch, on maps to **Allow all** and off retains only the two loopback exceptions. Review the required hosts before switching to **Automatic**. Android 6 lacks per-domain system policy support. Runtimes with their own network stacks may handle connections independently.
 
-## Build-time options (in the Build dialog)
+## Options on the build screen
 
 These are chosen when you [Build APK](/guide/app-actions/build-apk):
 
@@ -94,7 +105,7 @@ Paths starting with `/` resolve from the site root. Absolute HTTP and HTTPS URLs
 
 ## Notes
 
-- For Play Store distribution, export an AAB from [Google Play](/guide/more-features/google-play), which rewrites `targetSdk` to the Play-required level.
+- When you export an AAB from [Google Play](../../more-features/google-play), the builder sets `targetSdk` to 36.
 
 ## Public native launch content
 

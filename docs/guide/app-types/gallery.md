@@ -6,6 +6,12 @@ Open **Create App → Media Gallery**. With one file and no folders, choose [Sin
 
 Albums, portfolios, and offline media viewers.
 
+## Try a two-photo album
+
+1. In **Media Gallery**, choose bundled media and add two distinct pictures. Check that Gallery mode is active.
+2. Create a folder called Trips. Long-press one photo and move it there. Open Trips to verify the move.
+3. Save and preview. Open Trips from the folder list. Bundled media travels with the app. A local video directory requires a new grant on the recipient’s device.
+
 ## Content sources
 
 - **Bundled media** — select several images or videos at once. Create folders in the editor, then long-press items to select and move them. Items added while a folder is selected go into that folder. The installed app opens with the folder list when the gallery has folders. Bundled files travel with the exported app for offline playback.
@@ -15,41 +21,18 @@ The device folder mode has no preset video count or file-size limit. Available s
 
 Use search to filter the current folder by name. Gallery saves progress separately for each video. Select **Continue watching** in the library overview to return to the last video with saved progress.
 
-## Core config
+![Choose a media source and add files](../screenshots/gallery.jpg)
+![Organize imported media in Gallery mode](../screenshots/gallery-content.jpg)
 
-Backed by `GalleryConfig`.
+## Configure the gallery
 
-### Content
+Open settings at the top right of the gallery editor. Choose what visitors see when they open a folder.
 
-- **Items** (`items`) — the images/videos, each with path, type, name, duration, thumbnail, and size.
-- **Categories** (`categories`) — organize items into named, colored, ordered categories.
+- **Default view** offers a grid, list or timeline. Adjust the column count for a grid. A list works well with long filenames.
+- Use the thumbnail bar to jump between items. Choose whether to display media details.
+- The image interval sets how long each photo stays on screen. Enable autoplay and looping for a continuous slideshow. Turn on shuffle on loop to change the order each time.
+- Remembering the current item restores the last photo in an image-only bundled gallery. Video progress is saved per file.
 
-### Playback
+![Configure gallery layout and playback](../screenshots/gallery-settings.jpg)
 
-- **Play mode** (`playMode`) — `SEQUENTIAL`, `SHUFFLE`, or `SINGLE_LOOP`.
-- **Image interval** (`imageInterval`) — seconds per image in a slideshow.
-- **Loop** (`loop`) and **auto-play** (`autoPlay`).
-- **Shuffle on loop** (`shuffleOnLoop`) — reshuffle the order every time playback wraps around (only meaningful with loop on).
-- **Video auto-next** (`videoAutoNext`) — advance to the next item when a video ends.
-- **Video controls** — play or pause, seek with the progress bar, skip ten seconds, and choose a speed from 0.5× to 2×.
-- **Remember position** (`rememberPosition`) — restore the last item in a bundled gallery without videos.
-- **Enable audio** (`enableAudio`).
-
-### View
-
-- **Default view** (`defaultView`) — `GRID`, `LIST`, or `TIMELINE`. The overview doubles as the player entry: tap an item to jump into the pager, back returns to the overview.
-- **Grid columns** (`gridColumns`).
-- **Sort order** (`sortOrder`) — `CUSTOM`, `NAME_ASC`/`NAME_DESC`, `DATE_ASC`/`DATE_DESC`, or `TYPE`.
-- **Show thumbnail bar** (`showThumbnailBar`).
-- **Show media info** (`showMediaInfo`).
-
-### Display
-
-- **Orientation** (`orientation`).
-- **Background color** (`backgroundColor`).
-
-## Notes
-
-- Preview launches the gallery player activity directly (not a WebView).
-- The fullscreen image viewer in exported apps supports pinch-to-zoom (1x–5x around the focal point), pan while zoomed, and double-tap to toggle 1x/3x.
-- For a single image or video, use [Media](/guide/app-types/media).
+After installation, open an image, pinch to zoom, pan and return to the overview. For video, test seeking, ten-second skips and playback speed. To show one file, see [Single file mode](./media).

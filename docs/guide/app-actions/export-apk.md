@@ -7,6 +7,8 @@ Packages a compilable Android Studio project for the app and opens the system sh
 - On the home screen, tap ⋯ on an app card, then **Export source**.
 - On the build page, after a successful build, tap **Export source** on the build summary.
 
+![Android shares the project as a ZIP archive](../screenshots/export.jpg)
+
 ## What is in the zip
 
 Open the folder in Android Studio to sync and build it.
@@ -20,7 +22,7 @@ Open the folder in Android Studio to sync and build it.
 
 ## Restore or install
 
-- Select the complete ZIP in [Data Backup → Import Data](/guide/more-features/data-backup) to restore one project. Current exports include `apps.json` and project resources. Use Export Data to migrate the whole workspace.
+- Select the complete ZIP in [Data Backup → Restore from backup → Select ZIP File](/guide/more-features/data-backup) to restore one project. Current exports include `apps.json` and project resources. Use Export Data to migrate the whole workspace.
 - Use [Build APK](/guide/app-actions/build-apk) for direct installation or [AAB export](/guide/more-features/google-play) for Google Play. The source project builds a basic WebView app and omits the full shell runtime and signing keystore.
 
 ::: warning Before sharing

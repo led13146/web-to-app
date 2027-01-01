@@ -17,7 +17,7 @@
 
 卡头只放图标、标题和对应的操作控件。把说明放到需要解释的子项旁。条件内容使用 `AnimatedVisibility`，配合 `CardExpandTransition` 和 `CardCollapseTransition`。
 
-下面节选了全屏卡片的第一项。`wtaSettingChildrenVisible` 允许搜索临时显示子项，只有开关回调会修改设置。
+下面简化了 `FullscreenModeCard` 的布局。`wtaSettingChildrenVisible` 允许搜索临时显示子项。`WtaOptionGrid` 中的状态栏和导航栏选项分别绑定自己的值和回调，父开关关闭时仍保持禁用。
 
 ```kotlin
 WtaSettingCard {
@@ -28,22 +28,18 @@ WtaSettingCard {
         onCheckedChange = onEnabledChange
     )
     AnimatedVisibility(
-        visible = wtaSettingChildrenVisible(
-            Strings.fullscreenMode,
-            enabled
-        ),
+        visible = wtaSettingChildrenVisible(Strings.fullscreenMode, enabled),
         enter = CardExpandTransition,
         exit = CardCollapseTransition
     ) {
-        Column {
-            WtaToggleRow(
-                title = Strings.showStatusBar,
-                subtitle = Strings.showStatusBarHint
-                    .ifDescriptionsShown(),
-                checked = showStatusBar,
-                onCheckedChange = onShowStatusBarChange
-            )
-        }
+        WtaOptionGrid(
+            listOf(
+                WtaOption(Strings.showStatusBar, showStatusBar, Icons.Outlined.SignalCellularAlt,
+                    Strings.editorStatusBar, enabled, onShowStatusBarChange),
+                WtaOption(Strings.showNavigationBar, showNavigationBar, Icons.Outlined.HorizontalRule,
+                    Strings.editorNavBar, enabled, onShowNavigationBarChange)
+            ), 2
+        )
     }
 }
 ```
@@ -62,6 +58,9 @@ WtaSettingCard {
 2. 新增卡片时，确保 `EditorSettingsSearch.kt` 中 `EditorConfigCard` 的顺序与 `CreateAppScreen.kt` 中的 `editorCard` 一致，并核对不同应用类型下的可见性。滚动位置会计入可见卡片、分区标题和错误提示行。
 3. `WtaSettingRow` 会自动向 [WtaSettingReveal](https://github.com/shiaho777/web-to-app/blob/main/app/src/main/java/com/webtoapp/ui/design/WtaSettingReveal.kt) 登记标题。自定义控件用 `Modifier.wtaSettingAnchor(title)` 标记目标。上层折叠项用 `rememberWtaSettingExpansion`，受开关控制的子项用 `wtaSettingChildrenVisible`。
 4. 在 `EditorSettingsSearchTest` 中验证嵌套结果的完整路径，并检查会隐藏该设置的应用类型。影响导出应用的功能还要完成[导出检查](/zh/developer/config-drift)。
+
+![在编辑器中搜索「网页字体大小」](../guide/screenshots/editor-search.jpg)
+![在网页布局里调整网页字体大小](../guide/screenshots/text-size.jpg)
 
 ## 验证改动
 

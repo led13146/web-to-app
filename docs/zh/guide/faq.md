@@ -6,6 +6,17 @@ outline: [2, 3]
 
 第一次使用可以先看[快速开始](/zh/guide/getting-started)。已经遇到问题？可以直接查看[故障排除](#故障排除)或[数据与帮助](#数据与帮助)。
 
+## 先按现象定位
+
+| 看到什么 | 先试这一步 |
+| --- | --- |
+| 网址能打开，断网后白屏 | 在线项目仍访问原站。试用[离线包](/zh/guide/app-types/offline-pack)或下载[离线清单](/zh/guide/offline-checklist)对照 |
+| 导入后只有文字，样式丢了 | 检查 `index.html` 同级的样式文件及相对路径，见[前端目录示例](/zh/guide/app-types/frontend) |
+| 预览已更新，桌面还是旧内容 | 核对[新包的版本码和安装步骤](/zh/guide/update-app) |
+| 只有「编辑」，找不到核心配置 | 网页项目共用一个编辑器，见[配置入口](/zh/guide/config/) |
+| 只能生成 APK，没有电脑选项 | 核对[受支持的项目、入口和依赖](/zh/guide/app-actions/export-desktop) |
+| 导入备份时可导入数量为零 | 查看[导入预览里的重复项](/zh/guide/more-features/data-backup)，不要先删除原项目 |
+
 ## 基础
 
 ### 能在手机上打包电脑应用吗？
@@ -35,6 +46,9 @@ outline: [2, 3]
 ### 能创建哪些应用类型？
 
 默认能看到网页、多站点、离线包、HTML、前端、媒体画廊和桌面小组件。打开[关于 → 高级功能](/zh/guide/more-features/about)后，还能创建 PHP、WordPress、Node.js、Python 和 Go 项目。图片和视频都从「媒体画廊」进入。[按内容选择类型](/zh/guide/app-types/)
+
+![在「关于」里打开高级功能](screenshots/advanced.jpg "mark:10,387,338,79")
+![开启高级功能后的服务端项目列表](screenshots/servers.jpg "mark:184,309,161,44")
 
 ## 创建与编辑
 
@@ -81,17 +95,29 @@ outline: [2, 3]
 
 在「我的应用」打开 **工具箱 → [文件管理](/zh/guide/more-features/file-manager)**，可以找到 APK、AAB、克隆应用和构建日志。
 
-### 已经导出的应用怎么用上下载修复？
+### 更新了 WebToApp，为什么已安装的应用还是原来的效果？
 
-把 WebToApp 更新到 2.9.5 或更高版本，重新构建原项目，再用相同的包名和签名密钥覆盖安装。导出的 APK 内置处理网页下载的运行时。较大的 HTTPS 文件在服务器支持字节范围请求且文件版本可校验时，可以使用多条连接下载。
+独立 APK 自带构建时的运行环境。即使预览里已经能正常启动、恢复页面或下载附件，手机上原先安装的独立应用仍会使用旧代码。
 
-### 已导出的 APK 如何用上 2.9.7 的启动和恢复改进？
+1. 在「我的应用」找到原项目，点 **⋯ → 构建应用 → 独立 APK**。如果菜单只显示 **构建 APK**，直接从这里进入。
+2. 保留原包名和签名密钥，把版本码（`versionCode`）调到比已安装版本更高，再点 **构建**。
+3. 构建成功后点 **安装**，在系统提示中确认更新。从安卓桌面打开应用，重试之前失败的操作。可跟着[覆盖更新示例](/zh/guide/update-app)逐步核对。
 
-将构建器更新到 2.9.7 或更高版本，重新构建原项目，再用相同包名和签名密钥覆盖安装。如果旧 APK 的版本号更高，请提高新导出 APK 的 `versionCode`。网页和多站点项目还可以选择导入[公开原生首屏](/zh/guide/app-actions/edit-common-config/apk-export#公开原生首屏)。
+如果用的是轻入口 APK 或快捷方式，更新 WebToApp 后重新打开项目即可。电脑上的应用需要[重新导出](/zh/guide/app-actions/export-desktop)。
 
-### 如何预览由自己的 CA 签发证书的私有 HTTPS 站点？
+### 预览能保存附件，安装后却找不到文件，怎么办？
 
-使用 WebToApp 2.9.8 或更高版本，在 Android 中安装 CA，并在项目的 APK 导出设置中开启「信任用户安装 CA」。用系统 WebView 打开项目时即可沿用原来的 HTTPS 地址。其他项目仍使用各自的信任设置，站点证书也必须在有效期内并与主机名匹配。[网络信任设置](/zh/guide/app-actions/edit-common-config/apk-export#网络信任)
+先到项目的[下载设置](/zh/guide/app-actions/edit-common-config/advanced-settings#下载)核对保存位置。如果选了自定义文件夹，首次在独立应用里下载时，需要再选一次文件夹并授权。想确认文件保存到了哪里，可以改成「每次选择位置」，重新构建并安装，再试一次相同的下载。
+
+下载较大的 HTTPS 文件时，如果服务器支持分段请求，且能确认各段来自同一版本的文件，应用可以使用多条连接下载。
+
+### 网页加载时，能先显示一段介绍吗？
+
+网页和多站点项目可以[导入公开原生首屏](/zh/guide/app-actions/edit-common-config/apk-export#公开原生首屏)。把介绍、图片和链接放在首屏里，打开应用时就能先看到这些内容。首屏会随 APK 分发，请只放可以公开的信息。
+
+### 如何预览使用自有 CA 证书的 HTTPS 站点？
+
+确认手机已安装该站点使用的可信 CA 证书。在项目的 **APK 导出配置 → [网络信任](/zh/guide/app-actions/edit-common-config/apk-export#网络信任)** 中开启 **信任用户安装 CA**，保存后用系统 WebView 预览原网址。只有此项目的设置会改变。站点证书仍须在有效期内并与主机名匹配。
 
 ### 为什么导出的 APK 无法打开自建 HTTPS 站点？
 
@@ -111,7 +137,7 @@ WebToApp 按需下载并缓存组件，减小了构建器安装包的体积。�
 
 ### 本地服务的端口被占用了怎么办？
 
-打开[端口管理](/zh/guide/more-features/port-manager)查看哪个服务正在使用该端口。如果两个服务都要保留，选 `REASSIGN` 分配其他端口。选择 `AUTO_KILL` 会停止冲突的服务，选择 `ALERT` 会在冲突时提醒你。
+先在[端口管理](/zh/guide/more-features/port-manager)查看占用情况。要同时运行两个项目，在项目的端口设置中开启 **自动分配端口**，或给其中一个项目指定不同的空闲端口。需要固定端口时，**提示端口被占用** 会保留原服务，**自动终止占用进程** 会尝试停止占用该端口的服务。
 
 ### 为什么我的运行时应用需要 DNS 桥？
 
@@ -133,23 +159,23 @@ WebToApp 按需下载并缓存组件，减小了构建器安装包的体积。�
 
 ## 扩展
 
-### 模块、油猴脚本和 MV3 扩展有什么区别？
+### HCJ 插件、油猴脚本和 MV3 扩展有什么区别？
 
-- [JS/CSS 模块](/zh/extensions/js-module)是 WebToApp 的插件格式，可以带设置界面和操作面板。
+- [HCJ 插件](/zh/extensions/js-module)是 WebToApp 的插件格式，可以带设置界面和操作面板。
 - [油猴脚本](/zh/extensions/userscript)使用 `.user.js` 文件，可以调用 `GM_*` 接口。
 - [Chrome MV3 扩展](/zh/extensions/chrome-mv3)使用 Manifest V3 格式，可调用 WebToApp 支持的 `chrome.*` 接口。
 
 ### 油猴脚本只能调用 `@grant` 声明的函数吗？
 
-WebToApp 会在 `GM_info` 中记录 `@grant` 声明，但不会据此限制脚本可调用的 `GM_*` 函数。要兼容 Tampermonkey 和 Greasemonkey，仍建议声明脚本需要的权限。见 [API 参考](/zh/extensions/api-reference)。
+在 Android 系统 WebView 中，读写存储、网络请求、剪贴板、打开标签页和菜单命令需要相应的 `@grant`。例如，声明 `GM_getValue` 后还要单独声明 `GM_setValue` 才能保存数据。`GM_addStyle` 和 `GM_log` 可直接使用。见[油猴脚本示例](/zh/extensions/userscript)。
 
 ### MV3 扩展和网页的 JavaScript 环境相互隔离吗？
 
 在 Android WebView 中，WebToApp 用同一个 JavaScript 上下文模拟 `ISOLATED` 和 `MAIN`。不同扩展可能覆盖 `globalThis.chrome`。详见 [Chrome MV3](/zh/extensions/chrome-mv3)。
 
-### 如何把模块发布到市场？
+### 如何把插件发布到市场？
 
-在 `modules/` 下添加模块目录，更新 `registry.json`，然后提交拉取请求。详细步骤见[发布到市场](/zh/extensions/publish)。
+在 `modules/` 下为插件新建目录，放入 `plugin.json` 和 `plugin.html`。更新 `modules/registry.json` 后提交拉取请求。详细步骤见[发布到市场](/zh/extensions/publish)。
 
 ## 故障排除
 

@@ -2,6 +2,27 @@
 
 On the project card, choose **⋯ → Build app**, then **Standalone APK** or **Launcher APK**. Eligible projects also offer [Desktop](/guide/app-actions/export-desktop). Projects limited to APKs still show **Build APK**.
 
+## Which file should I send?
+
+![Launchers read the saved project. Standalone APKs and desktop apps use an exported copy.](../diagrams/outputs.svg)
+
+| Goal | Choose | What the recipient needs |
+| --- | --- | --- |
+| Install directly | **Standalone APK → Build → Share** | Android and the APK. Online sites still need a connection. |
+| Change settings often | **Launcher APK** | The same edition of WebToApp and the original project |
+| Submit to Google Play | [Export AAB](/guide/more-features/google-play) | Send the AAB to Play Console. Use an APK for a direct test. |
+| Run on a computer | [Desktop](/guide/app-actions/export-desktop) | Complete archive for the target OS and processor |
+| Keep editing on a new phone | [Back up the project and keys](/guide/more-features/data-backup) | Restore the backup on the new device. An APK alone cannot restore the project. |
+
+## First build
+
+1. Open the project menu shown below and tap **Build app**. Check the name in the header and keep **Standalone APK**.
+2. Open the checks in the summary. The missing icon in this example is an advisory. Fix any blocking issues listed for your project.
+3. Tap **Build**, then **Install** and confirm. To keep this exact build, use **Save as**.
+
+![Project actions on the OpenAI card](../../../.github/assets/screenshots/03-app-actions.jpg "mark:181,496,168,45")
+![Choose Standalone APK and review app features](../../../.github/assets/screenshots/17-build.jpg "mark:12,100,113,42|96,727,251,44")
+
 ## Launcher APK
 
 Choose **Launcher APK** for a project you use on a device with WebToApp installed. Keep **Standalone APK** for an app that must run without WebToApp.
@@ -11,6 +32,8 @@ Choose **Launcher APK** for a project you use on a device with WebToApp installe
 3. To save several launchers, turn on **Export multiple launchers**, select at least two projects and export the ZIP. Each APK uses its project’s version settings. Extract the ZIP before installing the individual APKs.
 
 For a new device, save the APKs and separately back up your WebToApp projects with their signing keys. Install the same WebToApp edition and restore the backup. The launcher looks up the saved project even if its database ID changes. If the original project is missing, restore a backup or explicitly link a trusted launcher to another project. A copy has its own identity. Keep the signing key to install future updates over the existing APK.
+
+![Set the launcher APK version](../screenshots/launcher.jpg)
 
 ## Standalone APK
 
@@ -22,7 +45,14 @@ Each successful build has its own APK and metadata file in build history. Rebuil
 
 Check the effective settings and resolve any blocking issues before building. Follow the current stage during the build. On success, save or share the APK or inspect its size breakdown. If a build fails, search the build history for that attempt to open the original error report.
 
-## The build dialog
+![A missing icon is an advisory](../screenshots/pack-preflight.jpg "mark:14,698,333,76")
+![Open history at the top right and search by version](../screenshots/pack-builds.jpg "mark:13,571,334,52")
+
+For an update, verify the original package and key, then increase the version code. Try the [checklist update](/guide/update-app).
+
+## Build options
+
+![Select a browser engine in Build options](../screenshots/pack-options.jpg "mark:109,268,96,37|21,367,319,72")
 
 - **Browser engine** — Web, Multi-Site, HTML, and Frontend projects can use System WebView or GeckoView on builder editions that include GeckoView. GeckoView downloads on first use. The F-Droid edition uses System WebView for browser-based APKs.
 - **APK Runtime** — Frontend projects can also use [Native Godot](/developer/recipes#export-a-native-godot-android-apk) when the imported files include the matching Android project pack.
@@ -32,13 +62,16 @@ Check the effective settings and resolve any blocking issues before building. Fo
 - **Smart Notifications** shares the editor setting for web notifications, reminders and background delivery. See [special settings](/guide/app-actions/edit-common-config/special-settings).
 - Under **App features**, enable [File provider](/guide/app-actions/edit-common-config/apk-export#file-provider) to let file managers such as MT Manager access selected app folders without root. Choose read-only or read/write access, or revoke existing grants.
 - **Force full rebuild** — skip incremental caching.
-- **Version code** — bumps to the next installable version code when the package is already installed with a higher one. Turn off **Auto-bump version** in the editor's APK export config to pin the configured version.
+- **Version code** Check **Auto-bump version** in APK Export Config. For an update, confirm a higher version code in the build summary and keep the existing package name and signing key.
 
 A **preflight check** runs first and reports blocking errors. After a successful build the summary offers [Export source](/guide/app-actions/export-apk), and you can jump to [AAB export](/guide/more-features/google-play).
 
 When this package is already installed, **Launch** sits between AAB and the main build/install button, and the header card opens the same package. The action appears again when you return from the system installer. A package with no launcher icon shows a toast instead of doing nothing.
 
-## What happens
+![Build succeeded. Tap Install to continue.](../../../.github/assets/screenshots/18-success.jpg "mark:96,727,251,44")
+![Confirm installation in Android](../../../.github/assets/screenshots/19-install.jpg "mark:291,442,59,50")
+
+## Use a TV remote
 
 **Android TV compatibility** adds a TV launcher entry and banner to the same APK. Phones and tablets keep the regular launcher, browser engine, orientation and touch settings. On Android TV, web pages open fullscreen in landscape using System WebView and JavaScript. Use the D-pad to move the cursor and press Center to click. The cursor is bundled with the APK.
 
@@ -74,3 +107,5 @@ Cache keys are content hashes, never timestamps. Never feed a signed/renamed APK
 - **Schemes** — V1/V2/V3 independently controlled, with legacy auto-fallback and a custom V1 signer filename.
 
 Outputs land in the [File Manager](/guide/more-features/file-manager).
+
+![Choose APK signing schemes](../screenshots/schemes.jpg)
